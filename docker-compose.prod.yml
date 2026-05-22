@@ -1,0 +1,44 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://story:story123@postgres:5432/story_extractor
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      - FEISHU_APP_ID=${FEISHU_APP_ID}
+      - FEISHU_APP_SECRET=${FEISHU_APP_SECRET}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: always
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: story
+      POSTGRES_PASSWORD: story123
+      POSTGRES_DB: story_extractor
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U story -d story_extractor"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  # Init container - runs migrations then exits
+  init:
+    build: .
+    command: sh -c "sleep 5 && alembic upgrade head"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://story:story123@postgres:5432/story_extractor
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  pgdata:
