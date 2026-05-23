@@ -9,9 +9,11 @@ from pydantic import BaseModel
 class ConversationCreate(BaseModel):
     user_id: UUID
     story_type: str | None = None
+    title: str | None = None
 
 
 class ConversationUpdate(BaseModel):
+    title: str | None = None
     current_stage: str | None = None
     story_type: str | None = None
     status: str | None = None
@@ -32,6 +34,7 @@ class MessageResponse(MessageBase):
 class ConversationResponse(BaseModel):
     id: UUID
     user_id: UUID
+    title: str | None = None
     current_stage: str
     story_type: str | None
     status: str

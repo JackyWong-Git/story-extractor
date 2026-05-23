@@ -32,8 +32,10 @@ async def create_conversation(
 
     from app.services.state_machine import Stage
 
+    title = conv_data.title or f"{user.name}的故事"
     conv = Conversation(
         user_id=conv_data.user_id,
+        title=title,
         current_stage=Stage.ONBOARDING.value,
         story_type=conv_data.story_type,
         status="active",
@@ -44,6 +46,7 @@ async def create_conversation(
     return ConversationResponse(
         id=conv.id,
         user_id=conv.user_id,
+        title=conv.title,
         current_stage=conv.current_stage,
         story_type=conv.story_type,
         status=conv.status,
@@ -67,6 +70,7 @@ async def list_conversations(
         ConversationResponse(
             id=c.id,
             user_id=c.user_id,
+            title=c.title,
             current_stage=c.current_stage,
             story_type=c.story_type,
             status=c.status,
@@ -110,6 +114,7 @@ async def get_conversation(
     return ConversationDetail(
         id=conv.id,
         user_id=conv.user_id,
+        title=conv.title,
         current_stage=conv.current_stage,
         story_type=conv.story_type,
         status=conv.status,
@@ -142,6 +147,7 @@ async def update_conversation(
     return ConversationResponse(
         id=conv.id,
         user_id=conv.user_id,
+        title=conv.title,
         current_stage=conv.current_stage,
         story_type=conv.story_type,
         status=conv.status,
@@ -161,6 +167,23 @@ async def delete_conversation(
     conv = result.scalar_one_or_none()
     if conv is None:
         raise HTTPException(status_code=404, detail="Conversation not found")
+
+    from app.models.conversation import Message
+    from app.models.story import Story
+
+    # Delete related messages
+    msg_result = await db.execute(
+        select(Message).where(Message.conversation_id == conversation_id)
+    )
+    for msg in msg_result.scalars().all():
+        await db.delete(msg)
+
+    # Delete related stories
+    story_result = await db.execute(
+        select(Story).where(Story.conversation_id == conversation_id)
+    )
+    for story in story_result.scalars().all():
+        await db.delete(story)
 
     await db.delete(conv)
     await db.commit()

@@ -569,12 +569,12 @@ async function renderHistoryList() {
             POLISH: '#fb923c', DONE: '#34d399',
         };
         const color = stageColors[conv.current_stage] || '#475569';
-        const stageLabel = STAGES.find(s => s.key === conv.current_stage)?.label || conv.current_stage;
+        const displayTitle = conv.title || '未命名会话';
         return `
             <div class="history-item" onclick="continueConversation('${conv.id}')">
                 <span class="history-item-stage" style="background:${color};color:#fff;">${conv.current_stage}</span>
                 <div class="history-item-info">
-                    <div class="history-item-title">${stageLabel}</div>
+                    <div class="history-item-title">${escapeHtml(displayTitle)}</div>
                     <div class="history-item-meta">${timeStr}${conv.story_type ? ' · ' + (conv.story_type === 'single' ? '单事件' : '多事件') : ''}</div>
                 </div>
                 <span class="history-item-arrow">→</span>
@@ -794,9 +794,10 @@ function renderConvList() {
         const timeStr = dt.toDateString() === now.toDateString()
             ? dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})
             : dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+        const displayTitle = conv.title || '未命名会话';
         div.innerHTML = `
             <div class="conv-item-info">
-                <div class="conv-item-title">${conv.id.substring(0,8)}... <span style="color:var(--text2);">[${conv.current_stage}]</span></div>
+                <div class="conv-item-title" onclick="event.stopPropagation();editConvTitle('${conv.id}', '${displayTitle.replace(/'/g, "\\'")}')" title="点击编辑标题">${escapeHtml(displayTitle)} <span style="color:var(--text2);">[${conv.current_stage}]</span></div>
                 <div class="conv-item-meta">${timeStr}${conv.story_type ? ' · ' + (conv.story_type==='single'?'单事件':'多事件') : ''}</div>
             </div>
             <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation();deleteConversation('${conv.id}')" title="删除">✕</button>`;
@@ -907,6 +908,26 @@ async function sendMessage() {
         addError(`发送失败: ${e.detail || e.message}`);
     } finally {
         setLoading(false);
+    }
+}
+
+// ═══════════════ Title editing ═══════════════
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+async function editConvTitle(convId, currentTitle) {
+    const newTitle = prompt('编辑会话标题', currentTitle);
+    if (newTitle === null || newTitle.trim() === '' || newTitle.trim() === currentTitle) return;
+    try {
+        await api('PUT', `/conversations/${convId}`, { title: newTitle.trim() });
+        await loadConversations();
+        showToast('标题已更新', 'success');
+    } catch (e) {
+        showToast('更新失败: ' + (e.detail || ''), 'error');
     }
 }
 
