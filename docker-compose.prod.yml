@@ -9,6 +9,8 @@ services:
       - DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
       - FEISHU_APP_ID=${FEISHU_APP_ID}
       - FEISHU_APP_SECRET=${FEISHU_APP_SECRET}
+      - BITABLE_APP_TOKEN=${BITABLE_APP_TOKEN:-}
+      - BITABLE_TABLE_ID=${BITABLE_TABLE_ID:-}
     depends_on:
       postgres:
         condition: service_healthy

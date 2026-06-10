@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     feishu_app_id: str = ""
     feishu_app_secret: str = ""
 
+    # Feishu Bitable (多维表格) — auto-set after first init
+    bitable_app_token: str = ""
+    bitable_table_id: str = ""
+
     # Conversation limits
     max_messages_per_conversation: int = 60
     story_min_words: int = 1500

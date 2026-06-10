@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.routers import conversations, feishu, messages, stories, users
+from app.routers import conversations, coze_webhook, feishu, messages, stories, users
 
 logger = logging.getLogger(__name__)
 
@@ -82,6 +82,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(coze_webhook.router)
 app.include_router(conversations.router)
 app.include_router(feishu.router)
 app.include_router(messages.router)
