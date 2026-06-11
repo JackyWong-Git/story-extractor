@@ -144,11 +144,11 @@ workflow:
           type: llm
           model:
             provider: deepseek
-            name: deepseek-chat
+            name: deepseek-v4-pro
             mode: chat
             completion_params:
               temperature: 0.7
-              max_tokens: 1024
+              max_tokens: 8192
           prompt_template:
             - id: "p-s003-1"
               role: system
@@ -204,11 +204,11 @@ workflow:
           type: llm
           model:
             provider: deepseek
-            name: deepseek-chat
+            name: deepseek-v4-pro
             mode: chat
             completion_params:
               temperature: 0.7
-              max_tokens: 1536
+              max_tokens: 8192
           prompt_template:
             - id: "p-s004-1"
               role: system
@@ -258,11 +258,11 @@ workflow:
           type: llm
           model:
             provider: deepseek
-            name: deepseek-chat
+            name: deepseek-v4-pro
             mode: chat
             completion_params:
               temperature: 0.7
-              max_tokens: 1536
+              max_tokens: 8192
           prompt_template:
             - id: "p-s005-1"
               role: system
@@ -310,11 +310,11 @@ workflow:
           type: llm
           model:
             provider: deepseek
-            name: deepseek-chat
+            name: deepseek-v4-pro
             mode: chat
             completion_params:
               temperature: 0.7
-              max_tokens: 1536
+              max_tokens: 8192
           prompt_template:
             - id: "p-s006-1"
               role: system
@@ -361,11 +361,11 @@ workflow:
           type: llm
           model:
             provider: deepseek
-            name: deepseek-chat
+            name: deepseek-v4-pro
             mode: chat
             completion_params:
               temperature: 0.7
-              max_tokens: 1536
+              max_tokens: 8192
           prompt_template:
             - id: "p-s007-1"
               role: system
@@ -413,11 +413,11 @@ workflow:
           type: llm
           model:
             provider: deepseek
-            name: deepseek-chat
+            name: deepseek-v4-pro
             mode: chat
             completion_params:
               temperature: 0.7
-              max_tokens: 2048
+              max_tokens: 8192
           prompt_template:
             - id: "p-s008-1"
               role: system
@@ -467,11 +467,11 @@ workflow:
           type: llm
           model:
             provider: deepseek
-            name: deepseek-chat
+            name: deepseek-v4-pro
             mode: chat
             completion_params:
               temperature: 0.7
-              max_tokens: 2048
+              max_tokens: 8192
           prompt_template:
             - id: "p-s009-1"
               role: system
@@ -514,11 +514,11 @@ workflow:
           type: llm
           model:
             provider: deepseek
-            name: deepseek-chat
+            name: deepseek-v4-pro
             mode: chat
             completion_params:
               temperature: 0.7
-              max_tokens: 4096
+              max_tokens: 8192
           prompt_template:
             - id: "p-s010-1"
               role: system
@@ -588,11 +588,20 @@ workflow:
             import re
 
             def main(llm_output: str, current_stage: str) -> dict:
-                match = re.search(r'\[STAGE:(\w+)\]', llm_output or "")
+                """提取 [STAGE:xxx] 标签，兼容 DeepSeek V4 思考标签"""
+                text = llm_output or ""
+
+                # 移除 V4 Pro 的 <｜end▁of▁thinking｜>... 思考块
+                text = re.sub(r'<think>.*?</think>', '', text, flags=re.DOTALL)
+                # 移除残留 XML 标签
+                text = re.sub(r'<[^>]+>', '', text)
+                text = text.strip()
+
+                match = re.search(r'\[STAGE:(\w+)\]', text)
                 new_stage = current_stage if current_stage else "ONBOARDING"
                 if match:
                     extracted = match.group(1).upper()
-                    clean = re.sub(r'\n?\s*\[STAGE:\w+\]\s*$', '', llm_output or "").strip()
+                    clean = re.sub(r'\n?\s*\[STAGE:\w+\]\s*$', '', text).strip()
                     valid_trans = {
                         "ONBOARDING": ["MATERIAL"], "MATERIAL": ["EVENT_LINE"],
                         "EVENT_LINE": ["EMOTION_LINE"], "EMOTION_LINE": ["THOUGHT_LINE"],
@@ -602,7 +611,8 @@ workflow:
                     if extracted in valid_trans.get(new_stage, []) or extracted == new_stage:
                         new_stage = extracted
                 else:
-                    clean = (llm_output or "").strip()
+                    clean = text
+
                 return {"clean_response": clean, "new_stage": new_stage}
           variables:
             - value_selector: ["s011", "output"]
