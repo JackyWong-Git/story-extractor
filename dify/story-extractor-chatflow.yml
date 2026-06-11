@@ -67,15 +67,11 @@ workflow:
           cases:
             - case_id: "onboarding"
               id: "br-onboarding"
-              logical_operator: or
+              logical_operator: and
               conditions:
                 - id: "c-onb-1"
                   comparison_operator: "="
                   value: "ONBOARDING"
-                  variable_selector: ["conversation", "current_stage"]
-                - id: "c-onb-2"
-                  comparison_operator: "="
-                  value: ""
                   variable_selector: ["conversation", "current_stage"]
             - case_id: "material"
               id: "br-material"
