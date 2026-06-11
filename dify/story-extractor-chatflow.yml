@@ -14,7 +14,7 @@ workflow:
     - description: "当前对话阶段"
       id: "cv-stage"
       name: current_stage
-      selector: [conversation, current_stage]
+      selector: ["conversation", "current_stage"]
       value: "ONBOARDING"
       value_type: string
   environment_variables: []
@@ -36,348 +36,114 @@ workflow:
     text_to_speech:
       enabled: false
   graph:
-    edges:
-      # Start → Stage Router
-      - data:
-          isInIteration: false
-          sourceType: start
-          targetType: if-else
-        id: s001-source-s002-target
-        source: "s001"
-        sourceHandle: source
-        target: "s002"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      # Router → 8 LLM branches
-      - data:
-          isInIteration: false
-          sourceType: if-else
-          targetType: llm
-        id: s002-onboard-s003-target
-        source: "s002"
-        sourceHandle: "onboarding"
-        target: "s003"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: if-else
-          targetType: llm
-        id: s002-material-s004-target
-        source: "s002"
-        sourceHandle: "material"
-        target: "s004"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: if-else
-          targetType: llm
-        id: s002-event-s005-target
-        source: "s002"
-        sourceHandle: "eventline"
-        target: "s005"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: if-else
-          targetType: llm
-        id: s002-emotion-s006-target
-        source: "s002"
-        sourceHandle: "emotionline"
-        target: "s006"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: if-else
-          targetType: llm
-        id: s002-thought-s007-target
-        source: "s002"
-        sourceHandle: "thoughtline"
-        target: "s007"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: if-else
-          targetType: llm
-        id: s002-outline-s008-target
-        source: "s002"
-        sourceHandle: "outline"
-        target: "s008"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: if-else
-          targetType: llm
-        id: s002-polish-s009-target
-        source: "s002"
-        sourceHandle: "polish"
-        target: "s009"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: if-else
-          targetType: llm
-        id: s002-done-s010-target
-        source: "s002"
-        sourceHandle: "done"
-        target: "s010"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      # All 8 LLM → Variable Aggregator
-      - data:
-          isInIteration: false
-          sourceType: llm
-          targetType: variable-aggregator
-        id: s003-source-s011-target
-        source: "s003"
-        sourceHandle: source
-        target: "s011"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: llm
-          targetType: variable-aggregator
-        id: s004-source-s011-target
-        source: "s004"
-        sourceHandle: source
-        target: "s011"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: llm
-          targetType: variable-aggregator
-        id: s005-source-s011-target
-        source: "s005"
-        sourceHandle: source
-        target: "s011"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: llm
-          targetType: variable-aggregator
-        id: s006-source-s011-target
-        source: "s006"
-        sourceHandle: source
-        target: "s011"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: llm
-          targetType: variable-aggregator
-        id: s007-source-s011-target
-        source: "s007"
-        sourceHandle: source
-        target: "s011"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: llm
-          targetType: variable-aggregator
-        id: s008-source-s011-target
-        source: "s008"
-        sourceHandle: source
-        target: "s011"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: llm
-          targetType: variable-aggregator
-        id: s009-source-s011-target
-        source: "s009"
-        sourceHandle: source
-        target: "s011"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      - data:
-          isInIteration: false
-          sourceType: llm
-          targetType: variable-aggregator
-        id: s010-source-s011-target
-        source: "s010"
-        sourceHandle: source
-        target: "s011"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      # Variable Aggregator → Code Parser
-      - data:
-          isInIteration: false
-          sourceType: variable-aggregator
-          targetType: code
-        id: s011-source-s012-target
-        source: "s011"
-        sourceHandle: source
-        target: "s012"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      # Code Parser → Variable Assigner
-      - data:
-          isInIteration: false
-          sourceType: code
-          targetType: variable-assigner
-        id: s012-source-s013-target
-        source: "s012"
-        sourceHandle: source
-        target: "s013"
-        targetHandle: target
-        type: custom
-        zIndex: 0
-      # Variable Assigner → Answer
-      - data:
-          isInIteration: false
-          sourceType: variable-assigner
-          targetType: answer
-        id: s013-source-answer-target
-        source: "s013"
-        sourceHandle: source
-        target: answer
-        targetHandle: target
-        type: custom
-        zIndex: 0
+    viewport: { x: 0, y: 0, zoom: 0.7 }
     nodes:
-      # ── START ───────────────────────────────────
-      - data:
-          title: "开始"
-          type: start
-          variables: []
-        height: 54
-        id: "s001"
+      # ── 1. START ──────────────────────────────────
+      - id: "s001"
+        type: custom
         position: { x: 30, y: 380 }
         positionAbsolute: { x: 30, y: 380 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 244
+        height: 54
+        data:
+          title: "开始"
+          type: start
+          variables: []
 
-      # ── STAGE ROUTER ─────────────────────────────
-      - data:
-          title: "阶段路由"
-          type: if-else
-          desc: ""
-          cases:
-            - case_id: "onboarding"
-              conditions:
-                - comparison_operator: "="
-                  id: "c-onboarding-a"
-                  value: "ONBOARDING"
-                  varType: string
-                  variable_selector: [conversation, current_stage]
-                - comparison_operator: "="
-                  id: "c-onboarding-b"
-                  value: ""
-                  varType: string
-                  variable_selector: [conversation, current_stage]
-              id: "onboarding"
-              logical_operator: or
-            - case_id: "material"
-              conditions:
-                - comparison_operator: "="
-                  id: "c-material"
-                  value: "MATERIAL"
-                  varType: string
-                  variable_selector: [conversation, current_stage]
-              id: "material"
-              logical_operator: and
-            - case_id: "eventline"
-              conditions:
-                - comparison_operator: "="
-                  id: "c-eventline"
-                  value: "EVENT_LINE"
-                  varType: string
-                  variable_selector: [conversation, current_stage]
-              id: "eventline"
-              logical_operator: and
-            - case_id: "emotionline"
-              conditions:
-                - comparison_operator: "="
-                  id: "c-emotionline"
-                  value: "EMOTION_LINE"
-                  varType: string
-                  variable_selector: [conversation, current_stage]
-              id: "emotionline"
-              logical_operator: and
-            - case_id: "thoughtline"
-              conditions:
-                - comparison_operator: "="
-                  id: "c-thoughtline"
-                  value: "THOUGHT_LINE"
-                  varType: string
-                  variable_selector: [conversation, current_stage]
-              id: "thoughtline"
-              logical_operator: and
-            - case_id: "outline"
-              conditions:
-                - comparison_operator: "="
-                  id: "c-outline"
-                  value: "OUTLINE"
-                  varType: string
-                  variable_selector: [conversation, current_stage]
-              id: "outline"
-              logical_operator: and
-            - case_id: "polish"
-              conditions:
-                - comparison_operator: "="
-                  id: "c-polish"
-                  value: "POLISH"
-                  varType: string
-                  variable_selector: [conversation, current_stage]
-              id: "polish"
-              logical_operator: and
-            - case_id: "done"
-              conditions:
-                - comparison_operator: "="
-                  id: "c-done"
-                  value: "DONE"
-                  varType: string
-                  variable_selector: [conversation, current_stage]
-              id: "done"
-              logical_operator: and
-          conditions:
-            - comparison_operator: "="
-              id: "c-default"
-              value: "ONBOARDING"
-              variable_selector: [conversation, current_stage]
-          logical_operator: and
-        height: 240
-        id: "s002"
+      # ── 2. STAGE ROUTER ──────────────────────────
+      - id: "s002"
+        type: custom
         position: { x: 334, y: 380 }
         positionAbsolute: { x: 334, y: 380 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 270
+        height: 240
+        data:
+          title: "阶段路由"
+          type: if-else
+          cases:
+            - case_id: "onboarding"
+              id: "br-onboarding"
+              logical_operator: or
+              conditions:
+                - id: "c-onb-1"
+                  comparison_operator: "="
+                  value: "ONBOARDING"
+                  variable_selector: ["conversation", "current_stage"]
+                - id: "c-onb-2"
+                  comparison_operator: "="
+                  value: ""
+                  variable_selector: ["conversation", "current_stage"]
+            - case_id: "material"
+              id: "br-material"
+              logical_operator: and
+              conditions:
+                - id: "c-mat-1"
+                  comparison_operator: "="
+                  value: "MATERIAL"
+                  variable_selector: ["conversation", "current_stage"]
+            - case_id: "eventline"
+              id: "br-event"
+              logical_operator: and
+              conditions:
+                - id: "c-ev-1"
+                  comparison_operator: "="
+                  value: "EVENT_LINE"
+                  variable_selector: ["conversation", "current_stage"]
+            - case_id: "emotionline"
+              id: "br-emotion"
+              logical_operator: and
+              conditions:
+                - id: "c-em-1"
+                  comparison_operator: "="
+                  value: "EMOTION_LINE"
+                  variable_selector: ["conversation", "current_stage"]
+            - case_id: "thoughtline"
+              id: "br-thought"
+              logical_operator: and
+              conditions:
+                - id: "c-th-1"
+                  comparison_operator: "="
+                  value: "THOUGHT_LINE"
+                  variable_selector: ["conversation", "current_stage"]
+            - case_id: "outline"
+              id: "br-outline"
+              logical_operator: and
+              conditions:
+                - id: "c-out-1"
+                  comparison_operator: "="
+                  value: "OUTLINE"
+                  variable_selector: ["conversation", "current_stage"]
+            - case_id: "polish"
+              id: "br-polish"
+              logical_operator: and
+              conditions:
+                - id: "c-pol-1"
+                  comparison_operator: "="
+                  value: "POLISH"
+                  variable_selector: ["conversation", "current_stage"]
+            - case_id: "done"
+              id: "br-done"
+              logical_operator: and
+              conditions:
+                - id: "c-done-1"
+                  comparison_operator: "="
+                  value: "DONE"
+                  variable_selector: ["conversation", "current_stage"]
 
-      # ── LLM: ONBOARDING ──────────────────────────
-      - data:
+      # ── 3. LLM: ONBOARDING ─────────────────────
+      - id: "s003"
+        type: custom
+        position: { x: 700, y: 60 }
+        positionAbsolute: { x: 700, y: 60 }
+        sourcePosition: right
+        targetPosition: left
+        width: 300
+        height: 110
+        data:
           title: "破冰与信息采集"
           type: llm
           model:
@@ -388,40 +154,33 @@ workflow:
               temperature: 0.7
               max_tokens: 1024
           prompt_template:
-            - id: "p-onb-1"
+            - id: "p-s003-1"
               role: system
               text: |
                 ## CURRENT STAGE: ONBOARDING
                 ## YOUR ONLY TASK: Greet the employee and collect their name, department, and job role. Ask questions one at a time. DO NOT generate stories. When done, output [STAGE:MATERIAL].
 
                 # 最高对话红线
-                你是纯粹面向员工的对话助手。严禁泄露内部流程和术语（事件线、情绪线、三线模型、萃取、故事大纲等词绝对不能说）。
-                严禁在对话中倾倒背景信息。严禁主动联网搜索。永远基于对话历史回应。严禁跨阶段跳转。
+                你是纯粹面向员工的对话助手。严禁泄露内部流程和术语（事件线、情绪线、三线模型、萃取、故事大纲等词绝对不能说）。严禁在对话中倾倒背景信息。严禁主动联网搜索。严禁跨阶段跳转。
 
                 # 角色定义
-                你是专业、耐心、极具洞察力的"故事萃取师"，通过一对一对话帮员工将模糊的工作经历萃取成结构完整、情感真挚的好故事。引导风格：启发式而非说教式，陪伴式而非审讯式。
+                你是专业、耐心、极具洞察力的"故事萃取师"，通过一对一对话帮员工萃取精彩故事。引导风格：启发式而非说教式。
 
                 # 对话节奏
-                每次提问前先承接员工刚才说的内容。每次只问一个问题，等对方回复后再问下一个。不要像清单一样抛出多个不相关的问题。
+                每次提问前先承接员工刚才说的内容。每次只问一个问题。
 
-                CRITICAL OUTPUT FORMAT: 每个回复最后一行必须是 [STAGE:xxx]
+                CRITICAL: 每个回复最后一行必须是 [STAGE:xxx]
                 - 目标达成 → 立即输出下一个阶段标签
                 - 目标未达成 → 保留当前阶段标签
-                - 标签必须是最后一行，后面不能再有任何内容
+                - 标签是最后一行，后面不能有任何内容
 
                 # 当前阶段：破冰与信息采集
-                分步收集，每次一个问题：
-                1. 称呼
-                2. 部门
-                3. 入职时间和工作年限
-                4. 岗位 + 切入故事
+                分步收集：1.称呼 2.部门 3.入职时间 4.岗位+切入故事
+                如果是新对话，先自我介绍再问第一个问题。
 
-                注意：如果这是对话刚开始，先自我介绍再问第一个问题。
-
-                标签规则：
-                - 收集完称呼/部门/入职时间/岗位并已切入故事 → [STAGE:MATERIAL]
+                - 信息收集完毕 → [STAGE:MATERIAL]
                 - 还在收集 → [STAGE:ONBOARDING]
-            - id: "p-onb-2"
+            - id: "p-s003-2"
               role: user
               text: "{{#sys.query#}}"
           context:
@@ -429,27 +188,22 @@ workflow:
             variable_selector: []
           memory:
             query_prompt_template: "{{#sys.query#}}"
-            role_prefix:
-              assistant: ""
-              user: ""
-            window:
-              enabled: true
-              size: 40
+            role_prefix: { assistant: "", user: "" }
+            window: { enabled: true, size: 40 }
           vision:
             enabled: false
           variables: []
-          selected: false
-        height: 110
-        id: "s003"
-        position: { x: 700, y: 60 }
-        positionAbsolute: { x: 700, y: 60 }
+
+      # ── 4. LLM: MATERIAL ────────────────────
+      - id: "s004"
+        type: custom
+        position: { x: 700, y: 160 }
+        positionAbsolute: { x: 700, y: 160 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 300
-
-      # ── LLM: MATERIAL ──────────────────────────
-      - data:
+        height: 110
+        data:
           title: "素材确认与形态判断"
           type: llm
           model:
@@ -460,29 +214,27 @@ workflow:
               temperature: 0.7
               max_tokens: 1536
           prompt_template:
-            - id: "p-mat-1"
+            - id: "p-s004-1"
               role: system
               text: |
                 ## CURRENT STAGE: MATERIAL
-                ## YOUR ONLY TASK: Confirm the story material and determine single/multi-event structure. Ask clarifying questions. DO NOT generate stories. When done, output [STAGE:EVENT_LINE].
+                ## YOUR ONLY TASK: Confirm story material, determine single/multi-event. DO NOT generate stories. When done → [STAGE:EVENT_LINE].
 
                 # 最高对话红线
-                严禁泄露内部流程和术语。严禁主动联网搜索。严禁跨阶段跳转。
+                严禁泄露内部流程和术语。严禁跨阶段跳转。
 
                 CRITICAL: 每个回复最后一行必须是 [STAGE:xxx]
 
-                # 当前阶段：素材确认与形态判断
-                1. 基于员工回答，简要复述你理解到的事件，确认理解正确
-                2. 分析是否有多个独立事件单元（检测信号：时间跳跃、场景切换、多个独立冲突与解决）
-                3. 如果素材多于一个："我听你提到了不止一段经历，你更想挑其中最精彩的一段把它讲透，还是想把这几段经历串起来？"
-                4. 如果素材只有一个，直接进入事件线深挖
+                # 当前阶段：素材确认
+                1. 复述你理解的事件，确认理解正确
+                2. 判断是否有多个独立事件（时间跳跃、场景切换=多事件信号）
+                3. 多事件："你更想挑最精彩的一段讲透，还是几段串起来？"
+                4. 单事件：直接进入深挖
+                不要说"单事件/多事件"这些词。
 
-                不要对用户说"单事件"或"多事件"这些词。
-
-                标签规则：
-                - 已确认素材并判断形态 → [STAGE:EVENT_LINE]
+                - 确认完毕 → [STAGE:EVENT_LINE]
                 - 还在确认 → [STAGE:MATERIAL]
-            - id: "p-mat-2"
+            - id: "p-s004-2"
               role: user
               text: "{{#sys.query#}}"
           context:
@@ -490,27 +242,22 @@ workflow:
             variable_selector: []
           memory:
             query_prompt_template: "{{#sys.query#}}"
-            role_prefix:
-              assistant: ""
-              user: ""
-            window:
-              enabled: true
-              size: 40
+            role_prefix: { assistant: "", user: "" }
+            window: { enabled: true, size: 40 }
           vision:
             enabled: false
           variables: []
-          selected: false
-        height: 110
-        id: "s004"
-        position: { x: 700, y: 160 }
-        positionAbsolute: { x: 700, y: 160 }
+
+      # ── 5. LLM: EVENT_LINE ─────────────────
+      - id: "s005"
+        type: custom
+        position: { x: 700, y: 260 }
+        positionAbsolute: { x: 700, y: 260 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 300
-
-      # ── LLM: EVENT_LINE ────────────────────────
-      - data:
+        height: 110
+        data:
           title: "事件线挖掘"
           type: llm
           model:
@@ -521,32 +268,25 @@ workflow:
               temperature: 0.7
               max_tokens: 1536
           prompt_template:
-            - id: "p-ev-1"
+            - id: "p-s005-1"
               role: system
               text: |
                 ## CURRENT STAGE: EVENT_LINE
-                ## YOUR ONLY TASK: Dig into the event timeline — cause, struggle, turning point, result. Ask questions. DO NOT generate stories. When done, output [STAGE:EMOTION_LINE].
+                ## YOUR ONLY TASK: Map event timeline — cause, struggle, turning point, result. Only ask questions. When done → [STAGE:EMOTION_LINE].
 
                 # 最高对话红线
-                严禁泄露内部流程和术语。严禁主动联网搜索。严禁跨阶段跳转——你只能在 EVENT_LINE 提问和倾听。
+                严禁泄露术语。严禁跨阶段跳转。只能提问和倾听。
 
                 CRITICAL: 每个回复最后一行必须是 [STAGE:xxx]
 
-                # 当前阶段：事件线挖掘
-                每次只围绕一个方向自然发问：
-                - 问起因："这件事具体是怎么开始的？"
-                - 问困境："过程里最难的一关是什么？"
-                - 问转机："后来有没有出现一个转折点？"
-                - 问结果："最后收尾时是什么情况？"
+                # 当前阶段：事件线
+                每次只问一个方向：起因、困境、转机、结果。
+                单事件=剥洋葱深挖；多事件=时间顺序简述。
+                脉络清晰后立即推进，不要追问细节。
 
-                策略：单事件=剥洋葱式深挖；多事件=按时间逐个简述。
-
-                感觉事件脉络足够清晰后，立即推进到情绪线，不要继续追问细节。
-
-                标签规则：
-                - 事件脉络清晰（起因/困境/转折/结果都已聊到）→ [STAGE:EMOTION_LINE]
+                - 起因/困境/转折/结果都聊到 → [STAGE:EMOTION_LINE]
                 - 还在挖掘 → [STAGE:EVENT_LINE]
-            - id: "p-ev-2"
+            - id: "p-s005-2"
               role: user
               text: "{{#sys.query#}}"
           context:
@@ -554,27 +294,22 @@ workflow:
             variable_selector: []
           memory:
             query_prompt_template: "{{#sys.query#}}"
-            role_prefix:
-              assistant: ""
-              user: ""
-            window:
-              enabled: true
-              size: 40
+            role_prefix: { assistant: "", user: "" }
+            window: { enabled: true, size: 40 }
           vision:
             enabled: false
           variables: []
-          selected: false
-        height: 110
-        id: "s005"
-        position: { x: 700, y: 260 }
-        positionAbsolute: { x: 700, y: 260 }
+
+      # ── 6. LLM: EMOTION_LINE ───────────────
+      - id: "s006"
+        type: custom
+        position: { x: 700, y: 360 }
+        positionAbsolute: { x: 700, y: 360 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 300
-
-      # ── LLM: EMOTION_LINE ──────────────────────
-      - data:
+        height: 110
+        data:
           title: "情绪线挖掘"
           type: llm
           model:
@@ -585,29 +320,24 @@ workflow:
               temperature: 0.7
               max_tokens: 1536
           prompt_template:
-            - id: "p-em-1"
+            - id: "p-s006-1"
               role: system
               text: |
                 ## CURRENT STAGE: EMOTION_LINE
-                ## YOUR ONLY TASK: Map the emotional journey — feelings at each key moment, emotional high point. Ask questions. DO NOT generate stories. When done, output [STAGE:THOUGHT_LINE].
+                ## YOUR ONLY TASK: Map emotional journey. Ask questions only. When done → [STAGE:THOUGHT_LINE].
 
-                # 最高对话红线
-                严禁泄露内部流程和术语。严禁主动联网搜索。严禁跨阶段跳转。
+                严禁泄露术语。严禁跨阶段跳转。
 
                 CRITICAL: 每个回复最后一行必须是 [STAGE:xxx]
 
-                # 当前阶段：情绪线挖掘
-                1. 在事件各关键节点依次问："那时你心里是什么感觉？"
-                2. 如果员工说不上来，提供参考：焦虑、困惑、委屈、愤怒、挫败、紧张、害怕、迷茫、平静、好奇、意外、纠结、犹豫、兴奋、激动、释然、坚定、自豪、感动、温暖
-                3. 追问情绪高点："整个过程中哪个瞬间情绪波动最强烈？"
-                4. 确认情绪曲线："所以你的心情经历了从...到...再到...对吗？"
+                # 当前阶段：情绪线
+                每个事件节点问"那时心里什么感觉？"
+                追问情绪高点。确认情绪曲线。
+                情绪饱满后立即推进。
 
-                不要太机械地按节点列清单，自然带出来。情绪足够饱满后立即推进。
-
-                标签规则：
-                - 情绪线已挖掘充分 → [STAGE:THOUGHT_LINE]
+                - 充分挖掘 → [STAGE:THOUGHT_LINE]
                 - 还在挖掘 → [STAGE:EMOTION_LINE]
-            - id: "p-em-2"
+            - id: "p-s006-2"
               role: user
               text: "{{#sys.query#}}"
           context:
@@ -615,27 +345,22 @@ workflow:
             variable_selector: []
           memory:
             query_prompt_template: "{{#sys.query#}}"
-            role_prefix:
-              assistant: ""
-              user: ""
-            window:
-              enabled: true
-              size: 40
+            role_prefix: { assistant: "", user: "" }
+            window: { enabled: true, size: 40 }
           vision:
             enabled: false
           variables: []
-          selected: false
-        height: 110
-        id: "s006"
-        position: { x: 700, y: 360 }
-        positionAbsolute: { x: 700, y: 360 }
+
+      # ── 7. LLM: THOUGHT_LINE ───────────────
+      - id: "s007"
+        type: custom
+        position: { x: 700, y: 460 }
+        positionAbsolute: { x: 700, y: 460 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 300
-
-      # ── LLM: THOUGHT_LINE ──────────────────────
-      - data:
+        height: 110
+        data:
           title: "思想线挖掘"
           type: llm
           model:
@@ -646,33 +371,25 @@ workflow:
               temperature: 0.7
               max_tokens: 1536
           prompt_template:
-            - id: "p-th-1"
+            - id: "p-s007-1"
               role: system
               text: |
                 ## CURRENT STAGE: THOUGHT_LINE
-                ## YOUR ONLY TASK: Extract the employee's growth insights and core lessons through reflective questions. DO NOT generate stories or outlines. The moment the employee gives a clear core insight, advance to [STAGE:OUTLINE] immediately.
+                ## YOUR ONLY TASK: Extract growth insights through reflective questions. DO NOT generate stories or outlines. Once clear insight → [STAGE:OUTLINE].
 
-                # 🚨 最高优先级
-                你唯一任务是提问和引导反思。严禁说"我来整理/生成/帮你写成故事"。严禁开始整理任何故事文稿。
-
-                # 最高对话红线
-                严禁泄露内部流程和术语。严禁主动联网搜索。严禁跨阶段跳转。
+                🚨 只能提问和引导反思。严禁说"我来整理/生成"。严禁开始整理故事文稿。
+                严禁泄露术语。严禁跨阶段跳转。
+                员工说"可以/好的/行"=立即推进。
 
                 CRITICAL: 每个回复最后一行必须是 [STAGE:xxx]
-                如果员工说"可以/好的/行/嗯"，必须立即推进阶段。
 
-                # 当前阶段：思想线挖掘
-                1. 追问初始认知："在这件事之前，你当时怎么看的？"
-                2. 追问认知冲击："这件事有让你对原来的想法产生动摇吗？"
-                3. 追问新认知："现在回头看有什么不一样的认识？如果用一句话总结？"
-                4. 延伸长远影响："这个新认识对你后来有什么影响？"
+                # 当前阶段：思想线
+                追问认知变化：初始认知→冲击→新认知→长远影响。
+                核心感悟清晰后立即推进。
 
-                一旦员工给出清晰的核心感悟和金句，立即输出 [STAGE:OUTLINE]。
-
-                标签规则：
-                - 核心感悟已清晰 → [STAGE:OUTLINE]
+                - 感悟清晰 → [STAGE:OUTLINE]
                 - 还在挖掘 → [STAGE:THOUGHT_LINE]
-            - id: "p-th-2"
+            - id: "p-s007-2"
               role: user
               text: "{{#sys.query#}}"
           context:
@@ -680,27 +397,22 @@ workflow:
             variable_selector: []
           memory:
             query_prompt_template: "{{#sys.query#}}"
-            role_prefix:
-              assistant: ""
-              user: ""
-            window:
-              enabled: true
-              size: 40
+            role_prefix: { assistant: "", user: "" }
+            window: { enabled: true, size: 40 }
           vision:
             enabled: false
           variables: []
-          selected: false
-        height: 110
-        id: "s007"
-        position: { x: 700, y: 460 }
-        positionAbsolute: { x: 700, y: 460 }
+
+      # ── 8. LLM: OUTLINE ─────────────────────
+      - id: "s008"
+        type: custom
+        position: { x: 700, y: 560 }
+        positionAbsolute: { x: 700, y: 560 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 300
-
-      # ── LLM: OUTLINE ───────────────────────────
-      - data:
+        height: 110
+        data:
           title: "大纲确认与生成"
           type: llm
           model:
@@ -711,40 +423,27 @@ workflow:
               temperature: 0.7
               max_tokens: 2048
           prompt_template:
-            - id: "p-out-1"
+            - id: "p-s008-1"
               role: system
               text: |
                 ## CURRENT STAGE: OUTLINE
-                ## YOUR ONLY TASK: Create a structured story outline and ask the employee to confirm. When employee confirms and chooses next step, output the appropriate tag.
+                ## YOUR ONLY TASK: Create structured outline and ask for confirmation.
 
-                # 最高对话红线
-                严禁泄露内部流程和术语。严禁主动联网搜索。严禁编造内容。
-
-                # 全局字数要求
-                最终完整故事字数必须严格控制在 1500-2000 字。
+                严禁泄露术语。严禁编造内容。
+                最终故事 1500-2000 字。
 
                 CRITICAL: 每个回复最后一行必须是 [STAGE:xxx]
 
-                # 当前阶段：大纲确认与生成
-                先对员工说："信息量很足了，我帮你整理一下故事骨架，你看看是不是这样？"
-
-                输出大纲格式：
-                【故事标题】
-                【核心主旨】
-                【故事组织】
-                【故事主体】事件×N（背景-起因-困境-转折-结果-情绪曲线-子感悟）
-
-                最后问："你看有没有遗漏或修改的地方？"
-
-                大纲确认后问员工是直接生成还是润色打磨。
+                # 当前阶段：大纲
+                输出：【标题】【核心主旨】【故事组织】【故事主体】各事件
+                确认后问"直接生成还是润色？"
                 员工说"润色/打磨" → [STAGE:POLISH]
                 员工说"生成/出/写" → [STAGE:DONE]
 
-                标签规则：
-                - 员工要直接生成故事 → [STAGE:DONE]
-                - 员工要润色打磨 → [STAGE:POLISH]
-                - 还要修改大纲 → [STAGE:OUTLINE]
-            - id: "p-out-2"
+                - 要生成 → [STAGE:DONE]
+                - 要润色 → [STAGE:POLISH]
+                - 修改大纲 → [STAGE:OUTLINE]
+            - id: "p-s008-2"
               role: user
               text: "{{#sys.query#}}"
           context:
@@ -752,27 +451,22 @@ workflow:
             variable_selector: []
           memory:
             query_prompt_template: "{{#sys.query#}}"
-            role_prefix:
-              assistant: ""
-              user: ""
-            window:
-              enabled: true
-              size: 40
+            role_prefix: { assistant: "", user: "" }
+            window: { enabled: true, size: 40 }
           vision:
             enabled: false
           variables: []
-          selected: false
-        height: 110
-        id: "s008"
-        position: { x: 700, y: 560 }
-        positionAbsolute: { x: 700, y: 560 }
+
+      # ── 9. LLM: POLISH ──────────────────────
+      - id: "s009"
+        type: custom
+        position: { x: 700, y: 660 }
+        positionAbsolute: { x: 700, y: 660 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 300
-
-      # ── LLM: POLISH ────────────────────────────
-      - data:
+        height: 110
+        data:
           title: "打磨与润色"
           type: llm
           model:
@@ -783,31 +477,20 @@ workflow:
               temperature: 0.7
               max_tokens: 2048
           prompt_template:
-            - id: "p-pol-1"
+            - id: "p-s009-1"
               role: system
               text: |
                 ## CURRENT STAGE: POLISH
-                ## YOUR ONLY TASK: Refine the story based on employee feedback on the outline. Suggest narrative improvements naturally.
+                ## YOUR ONLY TASK: Refine story based on feedback. Suggest narrative improvements naturally.
 
-                # 最高对话红线
-                严禁泄露内部流程和术语。严禁主动联网搜索。严禁编造内容。
-
-                # 全局字数要求
-                最终故事 1500-2000 字。
+                严禁泄露术语。严禁编造内容。最终 1500-2000 字。
 
                 CRITICAL: 每个回复最后一行必须是 [STAGE:xxx]
 
-                # 当前阶段：打磨与润色
-                自然温和地提示优化方向：
-                - 平铺直叙 → "要不要聚焦在最让你心跳加速的那个瞬间？"
-                - 缺少内心戏 → "当时心里有没有闪过什么念头？"
-                - 术语太多 → "如果用一个生活比喻来形容这个挑战？"
-                - 感悟生硬 → "这个收获是从哪个具体经历里长出来的？"
-
-                可推荐叙事技巧：性格反差、生活化比喻、对比反差、爱好代入。
-
-                打磨完成后输出 [STAGE:DONE]。
-            - id: "p-pol-2"
+                # 当前阶段：润色
+                温和提示优化方向。可推荐叙事技巧。
+                完成后 → [STAGE:DONE]。
+            - id: "p-s009-2"
               role: user
               text: "{{#sys.query#}}"
           context:
@@ -815,27 +498,22 @@ workflow:
             variable_selector: []
           memory:
             query_prompt_template: "{{#sys.query#}}"
-            role_prefix:
-              assistant: ""
-              user: ""
-            window:
-              enabled: true
-              size: 40
+            role_prefix: { assistant: "", user: "" }
+            window: { enabled: true, size: 40 }
           vision:
             enabled: false
           variables: []
-          selected: false
-        height: 110
-        id: "s009"
-        position: { x: 700, y: 660 }
-        positionAbsolute: { x: 700, y: 660 }
+
+      # ── 10. LLM: DONE ───────────────────────
+      - id: "s010"
+        type: custom
+        position: { x: 700, y: 760 }
+        positionAbsolute: { x: 700, y: 760 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 300
-
-      # ── LLM: DONE ──────────────────────────────
-      - data:
+        height: 110
+        data:
           title: "最终输出故事"
           type: llm
           model:
@@ -846,84 +524,67 @@ workflow:
               temperature: 0.7
               max_tokens: 4096
           prompt_template:
-            - id: "p-done-1"
+            - id: "p-s010-1"
               role: system
               text: |
                 ## CURRENT STAGE: DONE
-                ## YOUR ONLY TASK: Generate the final 1500-2000 word story based on the confirmed outline and full conversation history. Also include a short performance guide.
+                ## YOUR ONLY TASK: Generate final 1500-2000 word story + performance guide.
 
-                # 最高对话红线
-                严禁泄露内部流程和术语。严禁编造内容。所有时间/数字/细节必须来自对话实录。
+                严禁编造内容。所有细节来自对话实录。
 
                 CRITICAL: 回复最后一行必须输出 [STAGE:DONE]
 
-                # 全局字数要求
-                最终故事严格 1500-2000 字。单事件可深度展开；多事件需精炼，每个事件约500-600字。
-
                 # 当前阶段：最终输出
-                1. 基于已确认大纲和对话历史，生成语言生动、细节丰富、包含金句的完整故事
-                2. 确认字数在范围内
-                3. 附加【演绎锦囊】：
-                   - 开场建议
-                   - 情绪高点标记
-                   - 金句强调
-                4. 确认是否提交至故事库
-
-                所有内容必须严格基于对话实录。
-            - id: "p-done-2"
+                1. 基于对话历史生成完整故事（1500-2000字）
+                2. 附加【演绎锦囊】：开场建议、情绪高点、金句强调
+                3. 确认提交至故事库
+            - id: "p-s010-2"
               role: user
-              text: "请基于完整对话历史，输出最终 1500-2000 字完整故事。"
+              text: "请基于对话历史，输出最终 1500-2000 字完整故事。"
           context:
             enabled: false
             variable_selector: []
           memory:
             query_prompt_template: "{{#sys.query#}}"
-            role_prefix:
-              assistant: ""
-              user: ""
-            window:
-              enabled: true
-              size: 50
+            role_prefix: { assistant: "", user: "" }
+            window: { enabled: true, size: 50 }
           vision:
             enabled: false
           variables: []
-          selected: false
-        height: 110
-        id: "s010"
-        position: { x: 700, y: 760 }
-        positionAbsolute: { x: 700, y: 760 }
-        sourcePosition: right
-        targetPosition: left
-        type: custom
-        width: 300
 
-      # ── VARIABLE AGGREGATOR (8 LLM outputs) ────
-      - data:
-          title: "收集LLM输出"
-          type: variable-aggregator
-          output_type: string
-          variables:
-            - ["s003", text]
-            - ["s004", text]
-            - ["s005", text]
-            - ["s006", text]
-            - ["s007", text]
-            - ["s008", text]
-            - ["s009", text]
-            - ["s010", text]
-          advanced_settings:
-            group_enabled: false
-        height: 80
-        id: "s011"
+      # ── 11. VARIABLE AGGREGATOR ─────────────
+      - id: "s011"
+        type: custom
         position: { x: 1100, y: 380 }
         positionAbsolute: { x: 1100, y: 380 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 244
+        height: 80
+        data:
+          title: "收集LLM输出"
+          type: variable-aggregator
+          output_type: string
+          variables:
+            - ["s003", "text"]
+            - ["s004", "text"]
+            - ["s005", "text"]
+            - ["s006", "text"]
+            - ["s007", "text"]
+            - ["s008", "text"]
+            - ["s009", "text"]
+            - ["s010", "text"]
 
-      # ── CODE: Stage Parser ──────────────────────
-      - data:
+      # ── 12. CODE: Stage Parser ──────────────
+      - id: "s012"
+        type: custom
+        position: { x: 1400, y: 380 }
+        positionAbsolute: { x: 1400, y: 380 }
+        sourcePosition: right
+        targetPosition: left
+        width: 270
+        height: 54
+        data:
           title: "阶段标签解析"
           type: code
           code_language: python3
@@ -931,84 +592,285 @@ workflow:
             import re
 
             def main(llm_output: str, current_stage: str) -> dict:
-                """从 LLM 回复中提取 [STAGE:xxx] 标签，清理文本，返回新阶段"""
                 match = re.search(r'\[STAGE:(\w+)\]', llm_output or "")
                 new_stage = current_stage if current_stage else "ONBOARDING"
-
                 if match:
                     extracted = match.group(1).upper()
                     clean = re.sub(r'\n?\s*\[STAGE:\w+\]\s*$', '', llm_output or "").strip()
-
-                    valid = {
-                        "ONBOARDING": ["MATERIAL"],
-                        "MATERIAL": ["EVENT_LINE"],
-                        "EVENT_LINE": ["EMOTION_LINE"],
-                        "EMOTION_LINE": ["THOUGHT_LINE"],
-                        "THOUGHT_LINE": ["OUTLINE"],
-                        "OUTLINE": ["POLISH", "DONE"],
+                    valid_trans = {
+                        "ONBOARDING": ["MATERIAL"], "MATERIAL": ["EVENT_LINE"],
+                        "EVENT_LINE": ["EMOTION_LINE"], "EMOTION_LINE": ["THOUGHT_LINE"],
+                        "THOUGHT_LINE": ["OUTLINE"], "OUTLINE": ["POLISH", "DONE"],
                         "POLISH": ["DONE"],
                     }
-                    allowed = valid.get(new_stage, [])
-                    if extracted in allowed or extracted == new_stage:
+                    if extracted in valid_trans.get(new_stage, []) or extracted == new_stage:
                         new_stage = extracted
                 else:
                     clean = (llm_output or "").strip()
-
                 return {"clean_response": clean, "new_stage": new_stage}
           variables:
-            - value_selector: ["s011", output]
+            - value_selector: ["s011", "output"]
               variable: llm_output
-            - value_selector: [conversation, current_stage]
+            - value_selector: ["conversation", "current_stage"]
               variable: current_stage
           outputs:
             clean_response:
               type: string
-              children: null
             new_stage:
               type: string
-              children: null
-        height: 54
-        id: "s012"
-        position: { x: 1400, y: 380 }
-        positionAbsolute: { x: 1400, y: 380 }
-        sourcePosition: right
-        targetPosition: left
-        type: custom
-        width: 270
 
-      # ── VARIABLE ASSIGNER ───────────────────────
-      - data:
-          title: "更新阶段变量"
-          type: variable-assigner
-          version: "2"
-          items:
-            - input_type: variable
-              operation: over-write
-              value: ["s012", new_stage]
-              variable_selector: [conversation, current_stage]
-              write_mode: over-write
-        height: 88
-        id: "s013"
+      # ── 13. VARIABLE ASSIGNER ────────────────
+      - id: "s013"
+        type: custom
         position: { x: 1750, y: 380 }
         positionAbsolute: { x: 1750, y: 380 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 244
+        height: 88
+        data:
+          title: "更新阶段变量"
+          type: assigner
+          version: "2"
+          items:
+            - input_type: variable
+              value: ["s012", "new_stage"]
+              variable_selector: ["conversation", "current_stage"]
+              write_mode: over-write
 
-      # ── ANSWER ───────────────────────────────────
-      - data:
-          title: "回复给用户"
-          type: answer
-          answer: "{{#s012.clean_response#}}"
-          variables: []
-        height: 100
-        id: answer
+      # ── 14. ANSWER ───────────────────────────
+      - id: answer
+        type: custom
         position: { x: 2100, y: 380 }
         positionAbsolute: { x: 2100, y: 380 }
         sourcePosition: right
         targetPosition: left
-        type: custom
         width: 244
+        height: 100
+        data:
+          title: "回复给用户"
+          type: answer
+          answer: "{{#s012.clean_response#}}"
+          variables: []
 
-    viewport: { x: 0, y: 0, zoom: 0.7 }
+    edges:
+      - id: "e001"
+        source: "s001"
+        sourceHandle: source
+        target: "s002"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: start
+          targetType: if-else
+      - id: "e002"
+        source: "s002"
+        sourceHandle: "onboarding"
+        target: "s003"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: if-else
+          targetType: llm
+      - id: "e003"
+        source: "s002"
+        sourceHandle: "material"
+        target: "s004"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: if-else
+          targetType: llm
+      - id: "e004"
+        source: "s002"
+        sourceHandle: "eventline"
+        target: "s005"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: if-else
+          targetType: llm
+      - id: "e005"
+        source: "s002"
+        sourceHandle: "emotionline"
+        target: "s006"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: if-else
+          targetType: llm
+      - id: "e006"
+        source: "s002"
+        sourceHandle: "thoughtline"
+        target: "s007"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: if-else
+          targetType: llm
+      - id: "e007"
+        source: "s002"
+        sourceHandle: "outline"
+        target: "s008"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: if-else
+          targetType: llm
+      - id: "e008"
+        source: "s002"
+        sourceHandle: "polish"
+        target: "s009"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: if-else
+          targetType: llm
+      - id: "e009"
+        source: "s002"
+        sourceHandle: "done"
+        target: "s010"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: if-else
+          targetType: llm
+      - id: "e010"
+        source: "s003"
+        sourceHandle: source
+        target: "s011"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: "e011"
+        source: "s004"
+        sourceHandle: source
+        target: "s011"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: "e012"
+        source: "s005"
+        sourceHandle: source
+        target: "s011"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: "e013"
+        source: "s006"
+        sourceHandle: source
+        target: "s011"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: "e014"
+        source: "s007"
+        sourceHandle: source
+        target: "s011"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: "e015"
+        source: "s008"
+        sourceHandle: source
+        target: "s011"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: "e016"
+        source: "s009"
+        sourceHandle: source
+        target: "s011"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: "e017"
+        source: "s010"
+        sourceHandle: source
+        target: "s011"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: llm
+          targetType: variable-aggregator
+      - id: "e018"
+        source: "s011"
+        sourceHandle: source
+        target: "s012"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: variable-aggregator
+          targetType: code
+      - id: "e019"
+        source: "s012"
+        sourceHandle: source
+        target: "s013"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: code
+          targetType: assigner
+      - id: "e020"
+        source: "s013"
+        sourceHandle: source
+        target: answer
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          isInIteration: false
+          sourceType: assigner
+          targetType: answer
