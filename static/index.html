@@ -1,91 +1,70 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>故事生成 Agent</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>故事萃取助手</title>
+  <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <div class="container">
-        <header class="header">
-            <h1>📖 故事生成 Agent</h1>
-            <p>通过多轮对话萃取精彩故事</p>
-        </header>
+  <div class="app">
+    <!-- ── Sidebar ──────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h1>📖 故事萃取</h1>
+        <p>把经历变成好故事</p>
+      </div>
+      <div class="sidebar-body">
+        <!-- User Setup -->
+        <div class="setup-form" id="setupForm">
+          <label for="nameInput">姓名</label>
+          <input id="nameInput" placeholder="怎么称呼？" autocomplete="off">
+          <label for="deptInput">部门</label>
+          <input id="deptInput" placeholder="所在部门" autocomplete="off">
+          <label for="posInput">岗位</label>
+          <input id="posInput" placeholder="你的岗位" autocomplete="off">
+          <button class="btn btn-primary" onclick="startSession()" style="width:100%;margin-top:4px">开始萃取</button>
+        </div>
 
-        <main class="content">
-            <!-- 步骤1: 用户管理 -->
-            <section class="section" id="userSection">
-                <h2>第一步: 用户信息</h2>
-                <div class="form-group">
-                    <label for="userName">姓名:</label>
-                    <input type="text" id="userName" placeholder="请输入姓名" value="">
-                </div>
-                <div class="form-group">
-                    <label for="userDept">部门:</label>
-                    <input type="text" id="userDept" placeholder="请输入部门" value="">
-                </div>
-                <div class="form-group">
-                    <label for="userPos">职位:</label>
-                    <input type="text" id="userPos" placeholder="请输入职位" value="">
-                </div>
-                <button class="btn btn-primary" onclick="createUser()">创建用户</button>
-                <p id="userStatus" class="status"></p>
-                <div id="userInfo" style="display:none;" class="info-box">
-                    <p>用户 ID: <code id="userId"></code></p>
-                </div>
-            </section>
+        <!-- User Card (after setup) -->
+        <div class="user-card" id="userCard" style="display:none">
+          <div class="name" id="userName"></div>
+          <div class="meta" id="userMeta"></div>
+        </div>
 
-            <!-- 步骤2: 对话管理 -->
-            <section class="section" id="convSection" style="display:none;">
-                <h2>第二步: 开始对话</h2>
-                <div class="form-group">
-                    <label for="storyType">故事类型:</label>
-                    <select id="storyType">
-                        <option value="">未指定</option>
-                        <option value="single">单事件</option>
-                        <option value="multi">多事件</option>
-                    </select>
-                </div>
-                <button class="btn btn-primary" onclick="createConversation()">创建对话</button>
-                <p id="convStatus" class="status"></p>
-                <div id="convInfo" style="display:none;" class="info-box">
-                    <p>对话 ID: <code id="convId"></code></p>
-                    <p>当前阶段: <span id="currentStage"></span></p>
-                </div>
-            </section>
+        <!-- Stage Progress -->
+        <div class="progress-section">
+          <div class="section-title">萃取阶段</div>
+          <div class="stage-list" id="stageList"></div>
+        </div>
+      </div>
+    </aside>
 
-            <!-- 步骤3: 聊天界面 -->
-            <section class="section" id="chatSection" style="display:none;">
-                <h2>第三步: 聊天</h2>
-                <div class="chat-container">
-                    <div id="chatMessages" class="chat-messages"></div>
-                </div>
-                <div class="chat-input-area">
-                    <input
-                        type="text"
-                        id="chatInput"
-                        placeholder="输入消息..."
-                        onkeypress="handleKeyPress(event)"
-                    >
-                    <button class="btn btn-send" onclick="sendMessage()">发送</button>
-                </div>
-                <p id="chatStatus" class="status"></p>
-            </section>
+    <!-- ── Main Chat ────────────────────────── -->
+    <main class="main">
+      <div class="chat-header">
+        <div class="avatar">✨</div>
+        <div>
+          <div class="title">故事萃取助手</div>
+          <div class="subtitle" id="headerSub">输入信息后开始</div>
+        </div>
+      </div>
 
-            <!-- 步骤4: 故事列表 -->
-            <section class="section" id="storiesSection" style="display:none;">
-                <h2>第四步: 生成的故事</h2>
-                <button class="btn btn-secondary" onclick="loadStories()">刷新列表</button>
-                <div id="storiesList" class="stories-list"></div>
-            </section>
-        </main>
+      <div class="chat-messages" id="chatMessages">
+        <div class="welcome" id="welcome">
+          <div class="icon">📖</div>
+          <h2>故事萃取助手</h2>
+          <p>输入基本信息，开始一段对话之旅。我会像朋友聊天一样，帮你把工作经历变成一个精彩的故事。</p>
+        </div>
+      </div>
 
-        <footer class="footer">
-            <p>© 2024 故事生成 Agent - 让每个故事都闪闪发光</p>
-        </footer>
-    </div>
+      <div class="chat-input-bar">
+        <input id="chatInput" placeholder="输入消息..." onkeydown="if(event.key==='Enter')sendMessage()" disabled>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>→</button>
+      </div>
+    </main>
+  </div>
 
-    <script src="/static/js/app.js"></script>
+  <script src="/static/js/app.js"></script>
 </body>
 </html>

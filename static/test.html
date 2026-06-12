@@ -642,12 +642,15 @@ async function startNewStory(fromChat) {
         await loadConversations();
         await switchConversation(conv.id);
 
+        // New conversations always start at ONBOARDING
+        setStage('ONBOARDING');
+
         // Auto-send greeting
         setLoading(true);
         try {
             const { data } = await api('POST', `/conversations/${conv.id}/messages`, { content: '你好' });
             if (data.current_stage) setStage(data.current_stage);
-            addMsg(data.content, 'assistant', data.current_stage);
+            addMsg(data.content, 'assistant');
             await loadConversations();
         } catch (e) {
             addSystemMsg('💡 请手动发送消息开始对话。');
@@ -707,7 +710,11 @@ function renderStateMachine() {
 
 function setStage(newStage) {
     const old = state.activeStage;
-    if (old === newStage || !newStage) return;
+    console.log('[setStage]', old, '->', newStage);
+    if (old === newStage || !newStage) {
+        console.log('[setStage] no-op (same stage or falsy)');
+        return;
+    }
     if (old) {
         const valid = VALID_TRANSITIONS[old] || [];
         if (!valid.includes(newStage)) addSystemMsg(`⚠️ 非标准转换: ${old} → ${newStage}`);
@@ -716,11 +723,16 @@ function setStage(newStage) {
     if (!state.stageHistory.includes(newStage)) state.stageHistory.push(newStage);
     renderStateMachine();
     renderBadge();
+    console.log('[setStage] badge should now show:', state.activeStage);
 }
 
 function renderBadge() {
     const badge = $('stageBadge');
     const label = $('stageName');
+    if (!badge || !label) {
+        console.error('[renderBadge] DOM element not found! badge:', badge, 'label:', label);
+        return;
+    }
     if (state.activeStage) {
         const s = STAGES.find(x => x.key === state.activeStage);
         badge.textContent = state.activeStage;
@@ -730,17 +742,14 @@ function renderBadge() {
         badge.textContent = '未开始'; badge.className = 'stage-badge';
         label.textContent = '-';
     }
+    console.log('[renderBadge] rendered:', state.activeStage);
 }
 
-function addMsg(content, role, stage) {
+function addMsg(content, role) {
     const c = $('chatMessages');
     const d = document.createElement('div');
     d.className = `msg ${role}`;
-    if (role === 'assistant' && stage) {
-        const m = document.createElement('div'); m.className = 'msg-meta';
-        m.textContent = `[${stage}]`; d.appendChild(m);
-    }
-    d.appendChild(document.createTextNode(content));
+    d.textContent = content;
     c.appendChild(d); c.scrollTop = c.scrollHeight;
     state.msgCount++; $('msgCount').textContent = state.msgCount;
 }
@@ -844,7 +853,7 @@ async function switchConversation(convId) {
                 if (m.stage_at_time && !state.stageHistory.includes(m.stage_at_time)) {
                     state.stageHistory.push(m.stage_at_time);
                 }
-                addMsg(m.content, m.role, m.role === 'assistant' ? m.stage_at_time : null);
+                addMsg(m.content, m.role);
             });
         }
         if (conv.current_stage && !state.stageHistory.includes(conv.current_stage)) {
@@ -901,8 +910,10 @@ async function sendMessage() {
 
     try {
         const { data } = await api('POST', `/conversations/${state.activeConvId}/messages`, { content: msg });
+        console.log('[sendMessage] API response current_stage:', data.current_stage);
         if (data.current_stage) setStage(data.current_stage);
-        addMsg(data.content, 'assistant', data.current_stage);
+        else console.log('[sendMessage] no current_stage in response, skipping setStage');
+        addMsg(data.content, 'assistant');
         await loadConversations();
     } catch (e) {
         addError(`发送失败: ${e.detail || e.message}`);
